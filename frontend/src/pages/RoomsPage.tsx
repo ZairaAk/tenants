@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiClient } from '@/api';
 import { Floor, Room, RoomType } from '@/types';
-import { formatCurrency } from '@/utils';
+import { formatCurrency, getFloorLabel, normalizeFloor } from '@/utils';
 
 interface RoomFormState {
   room_number: string;
@@ -76,10 +76,10 @@ export default function RoomsPage() {
   }
 
   const groupedRooms = useMemo(() => {
-    return ['ground', 'first', 'second'].map((floor) => ({
-      floor: floor as Floor,
-      rooms: rooms.filter((room) => room.floor === floor),
-    }));
+    return (['ground', 'first', 'second', 'unknown'] as Floor[]).map((floor) => ({
+      floor,
+      rooms: rooms.filter((room) => normalizeFloor(room.floor) === floor),
+    })).filter((group) => group.rooms.length > 0);
   }, [rooms]);
 
   return (
@@ -98,6 +98,7 @@ export default function RoomsPage() {
             <option value="ground">Ground</option>
             <option value="first">First</option>
             <option value="second">Second</option>
+            <option value="unknown">Unknown Floor</option>
           </select>
           <select className="rounded-2xl border border-gray-200 px-4 py-3" value={form.room_type} onChange={(event) => setForm({ ...form, room_type: event.target.value as RoomType })}>
             <option value="single">Single</option>
@@ -115,7 +116,7 @@ export default function RoomsPage() {
       <div className="space-y-4">
         {groupedRooms.map((group) => (
           <div key={group.floor} className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
-            <h3 className="mb-4 text-lg font-semibold capitalize text-gray-900">{group.floor} floor</h3>
+            <h3 className="mb-4 text-lg font-semibold text-gray-900">{getFloorLabel(group.floor)}{group.floor !== 'unknown' ? ' Floor' : ''}</h3>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {group.rooms.map((room) => {
                 const isVacant = vacantRoomIds.includes(room.id);
@@ -124,7 +125,7 @@ export default function RoomsPage() {
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-semibold text-gray-900">Room {room.room_number}</p>
-                        <p className="text-sm text-gray-600">{room.room_type} • {room.floor}</p>
+                        <p className="text-sm text-gray-600">{room.room_type} • {getFloorLabel(room.floor)}</p>
                       </div>
                       <span className={`rounded-full px-3 py-1 text-xs font-semibold ${isVacant ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-700'}`}>{isVacant ? 'Vacant' : 'Occupied'}</span>
                     </div>

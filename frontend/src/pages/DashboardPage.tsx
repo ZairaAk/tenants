@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { apiClient } from '@/api';
 import StatusBadge from '@/components/common/StatusBadge';
 import { MonthlyRent, Room, RentStatus, Tenant } from '@/types';
-import { formatCurrency, formatDate } from '@/utils';
+import { formatCurrency, formatDate, getFloorLabel, normalizeFloor } from '@/utils';
 
 interface DashboardSummary {
   occupiedRooms: number;
@@ -84,8 +84,8 @@ export default function DashboardPage() {
   }, []);
 
   const floorOverview = useMemo(() => {
-    return ['ground', 'first', 'second'].map((floor) => {
-      const floorRooms = rooms.filter((room) => room.floor === floor);
+    return ['ground', 'first', 'second', 'unknown'].map((floor) => {
+      const floorRooms = rooms.filter((room) => normalizeFloor(room.floor) === floor);
       return {
         floor,
         total: floorRooms.length,
@@ -134,7 +134,7 @@ export default function DashboardPage() {
           <div className="grid gap-3 md:grid-cols-3">
             {floorOverview.map((entry) => (
               <div key={entry.floor} className="rounded-2xl border border-gray-200 bg-gray-50 p-4">
-                <p className="text-sm font-semibold capitalize text-gray-700">{entry.floor} floor</p>
+                <p className="text-sm font-semibold text-gray-700">{getFloorLabel(entry.floor)}{entry.floor !== 'unknown' ? ' Floor' : ''}</p>
                 <p className="mt-2 text-2xl font-semibold text-gray-900">{entry.total}</p>
                 <p className="mt-1 text-sm text-gray-600">Occupied {entry.occupied} • Vacant {entry.vacant}</p>
               </div>

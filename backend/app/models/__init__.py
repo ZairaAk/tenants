@@ -15,20 +15,56 @@ from sqlalchemy import (
     UniqueConstraint,
     func,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.core.database import Base
 
 
-class Floor(enum.StrEnum):
+class Floor(str, enum.Enum):
     GROUND = "ground"
     FIRST = "first"
     SECOND = "second"
+    UNKNOWN = "unknown"
+
+    @classmethod
+    def normalize(cls, value: object) -> "Floor":
+        if isinstance(value, cls):
+            return value
+        if isinstance(value, str):
+            normalized = value.strip().casefold()
+            if normalized in {"ground", "g", "gf", "ground floor", "ground-floor"}:
+                return cls.GROUND
+            if normalized in {"first", "1st", "1", "first floor", "first-floor"}:
+                return cls.FIRST
+            if normalized in {"second", "2nd", "2", "second floor", "second-floor"}:
+                return cls.SECOND
+        return cls.UNKNOWN
 
 
-class RoomType(enum.StrEnum):
+def normalize_floor(value: object) -> Floor:
+    return Floor.normalize(value)
+
+
+class RoomType(str, enum.Enum):
     BHK_2 = "2bhk"
     SINGLE = "single"
+    UNKNOWN = "unknown"
+
+    @classmethod
+    def normalize(cls, value: object) -> "RoomType":
+        if isinstance(value, cls):
+            return value
+        if isinstance(value, str):
+            normalized = value.strip().casefold()
+            if normalized in {"2bhk", "2 bhk", "2-bhk", "bhk2", "bhk 2"}:
+                return cls.BHK_2
+            if normalized in {"single", "s"}:
+                return cls.SINGLE
+        return cls.UNKNOWN
+
+
+def normalize_room_type(value: object) -> RoomType:
+    return RoomType.normalize(value)
 
 
 class RentStatus(enum.StrEnum):
@@ -65,10 +101,8 @@ class Room(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     room_number: Mapped[str] = mapped_column(String(20), unique=True, nullable=False, index=True)
-    floor: Mapped[Floor] = mapped_column(Enum(Floor, name="floor_enum"), nullable=False)
-    room_type: Mapped[RoomType] = mapped_column(
-        Enum(RoomType, name="room_type_enum"), nullable=False
-    )
+    floor: Mapped[str] = mapped_column(String(20), nullable=False, default=Floor.GROUND.value)
+    room_type: Mapped[str] = mapped_column(String(20), nullable=False, default=RoomType.SINGLE.value)
     monthly_rent: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     notes: Mapped[str | None] = mapped_column(Text, nullable=True)
@@ -81,6 +115,14 @@ class Room(Base):
         onupdate=func.now(),
         nullable=False,
     )
+
+    @validates("floor")
+    def validate_floor(self, _key: str, value: object) -> str:
+        return normalize_floor(value).value
+
+    @validates("room_type")
+    def validate_room_type(self, _key: str, value: object) -> str:
+        return normalize_room_type(value).value
 
     occupancies: Mapped[list["Occupancy"]] = relationship(
         "Occupancy", back_populates="room", cascade="all, delete-orphan"

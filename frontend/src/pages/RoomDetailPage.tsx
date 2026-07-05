@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiClient } from '@/api';
 import { MonthlyRent, Occupancy, Room, Tenant } from '@/types';
-import { formatCurrency, formatDate } from '@/utils';
+import { formatCurrency, formatDate, getFloorLabel } from '@/utils';
 
 export default function RoomDetailPage() {
   const { roomId } = useParams();
@@ -45,7 +45,7 @@ export default function RoomDetailPage() {
             <p className="text-sm font-medium uppercase tracking-[0.2em] text-gray-500">Room details</p>
             <h2 className="text-2xl font-semibold text-gray-900">Room {room.room_number}</h2>
           </div>
-          <div className="rounded-full bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700">{room.room_type} • {room.floor}</div>
+          <div className="rounded-full bg-gray-100 px-4 py-2 text-sm font-medium text-gray-700">{room.room_type} • {getFloorLabel(room.floor)}</div>
         </div>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           <div className="rounded-2xl border border-gray-200 bg-gray-50 p-4">

@@ -1,4 +1,4 @@
-export type Floor = 'ground' | 'first' | 'second';
+export type Floor = 'ground' | 'first' | 'second' | 'unknown';
 export type RoomType = '2bhk' | 'single';
 export type RentStatus = 'pending' | 'partial' | 'paid';
 export type PaymentType = 'rent' | 'advance';

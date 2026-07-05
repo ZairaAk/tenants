@@ -22,7 +22,7 @@ htmlcov/
 .env.local
 
 # IDE
-.idea/
+.idea/x
 .vscode/
 *.swp
 *.swo

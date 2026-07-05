@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db_session, raise_not_found
 from app.crud import occupancy as occupancy_crud
+from app.crud import monthly_rent as monthly_rent_crud
 from app.schemas.occupancy import OccupancyCreate, OccupancyResponse, OccupancyUpdate
 
 router = APIRouter(prefix="/occupancies", tags=["occupancies"])
@@ -46,7 +47,16 @@ def create_occupancy(
             status_code=status.HTTP_409_CONFLICT,
             detail="Room has overlapping occupancy for the given dates",
         )
-    return occupancy_crud.create(db, obj_in=occupancy_in)
+
+    created = occupancy_crud.create(db, obj_in=occupancy_in)
+    monthly_rent_crud.ensure_for_occupancy(
+        db,
+        tenant_id=created.tenant_id,
+        room_id=created.room_id,
+        year=created.move_in_date.year,
+        month=created.move_in_date.month,
+    )
+    return created
 
 
 @router.get("/{occupancy_id}", response_model=OccupancyResponse)

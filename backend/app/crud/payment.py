@@ -33,7 +33,7 @@ class CRUDPayment(CRUDBase[Payment, PaymentCreate, PaymentUpdate]):
         )
 
     def create(self, db: Session, *, obj_in: PaymentCreate) -> Payment:
-        from app.crud.monthly_rent import monthly_rent as monthly_rent_crud
+        from app.crud.monthly_rent import allocate_advance_balance, monthly_rent as monthly_rent_crud
 
         db_obj = Payment(**obj_in.model_dump())
         db.add(db_obj)
@@ -43,6 +43,21 @@ class CRUDPayment(CRUDBase[Payment, PaymentCreate, PaymentUpdate]):
             if tenant:
                 tenant.advance_balance += obj_in.amount
                 db.add(tenant)
+
+                future_rents = (
+                    db.query(monthly_rent_crud.model)
+                    .filter(
+                        monthly_rent_crud.model.tenant_id == obj_in.tenant_id,
+                        monthly_rent_crud.model.status != "paid",
+                        monthly_rent_crud.model.amount_due > monthly_rent_crud.model.amount_paid,
+                    )
+                    .order_by(monthly_rent_crud.model.year, monthly_rent_crud.model.month)
+                    .all()
+                )
+                if future_rents:
+                    remaining = allocate_advance_balance(future_rents, obj_in.amount)
+                    tenant.advance_balance = remaining
+                    db.add(tenant)
         elif obj_in.payment_type == PaymentType.RENT and obj_in.monthly_rent_id:
             rent = monthly_rent_crud.get(db, obj_in.monthly_rent_id)
             if rent:

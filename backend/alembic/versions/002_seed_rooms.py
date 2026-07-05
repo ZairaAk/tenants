@@ -30,33 +30,104 @@ rooms_table = sa.table(
 def upgrade() -> None:
     rows = [
         {
-            "room_number": "GF-2BHK",
+            "room_number": "0",
             "floor": "ground",
             "room_type": "2bhk",
-            "monthly_rent": Decimal("15000.00"),
+            "monthly_rent": Decimal("16500.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "1",
+            "floor": "first",
+            "room_type": "single",
+            "monthly_rent": Decimal("10000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "2",
+            "floor": "first",
+            "room_type": "single",
+            "monthly_rent": Decimal("8000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "3",
+            "floor": "first",
+            "room_type": "single",
+            "monthly_rent": Decimal("10000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "4",
+            "floor": "first",
+            "room_type": "single",
+            "monthly_rent": Decimal("9000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "5",
+            "floor": "first",
+            "room_type": "single",
+            "monthly_rent": Decimal("7500.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "6",
+            "floor": "second",
+            "room_type": "single",
+            "monthly_rent": Decimal("7000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "7",
+            "floor": "second",
+            "room_type": "single",
+            "monthly_rent": Decimal("8000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "8",
+            "floor": "second",
+            "room_type": "single",
+            "monthly_rent": Decimal("8000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "9",
+            "floor": "second",
+            "room_type": "single",
+            "monthly_rent": Decimal("8000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "10",
+            "floor": "second",
+            "room_type": "single",
+            "monthly_rent": Decimal("7000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "11",
+            "floor": "second",
+            "room_type": "single",
+            "monthly_rent": Decimal("8000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "12",
+            "floor": "second",
+            "room_type": "single",
+            "monthly_rent": Decimal("8000.00"),
+            "is_active": True,
+        },
+        {
+            "room_number": "13",
+            "floor": "second",
+            "room_type": "single",
+            "monthly_rent": Decimal("8000.00"),
             "is_active": True,
         },
     ]
-    for n in range(1, 6):
-        rows.append(
-            {
-                "room_number": str(n),
-                "floor": "first",
-                "room_type": "single",
-                "monthly_rent": Decimal("5000.00"),
-                "is_active": True,
-            }
-        )
-    for n in range(6, 14):
-        rows.append(
-            {
-                "room_number": str(n),
-                "floor": "second",
-                "room_type": "single",
-                "monthly_rent": Decimal("5000.00"),
-                "is_active": True,
-            }
-        )
     op.bulk_insert(rooms_table, rows)
 
 

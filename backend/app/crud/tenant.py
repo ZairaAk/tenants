@@ -16,12 +16,12 @@ class CRUDTenant(CRUDBase[Tenant, TenantCreate, TenantUpdate]):
             .all()
         )
 
-    def search_by_name(
+    def search_by_name_or_phone(
         self, db: Session, *, query: str, skip: int = 0, limit: int = 100
     ) -> list[Tenant]:
         return (
             db.query(Tenant)
-            .filter(Tenant.name.ilike(f"%{query}%"))
+            .filter(Tenant.name.ilike(f"%{query}%") | Tenant.phone.ilike(f"%{query}%"))
             .order_by(Tenant.name)
             .offset(skip)
             .limit(limit)

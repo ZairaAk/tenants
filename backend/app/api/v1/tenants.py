@@ -17,7 +17,7 @@ def list_tenants(
     search: str | None = Query(None, min_length=1),
 ) -> list[TenantResponse]:
     if search:
-        return tenant_crud.search_by_name(db, query=search, skip=skip, limit=limit)
+        return tenant_crud.search_by_name_or_phone(db, query=search, skip=skip, limit=limit)
     if active_only:
         return tenant_crud.get_active(db, skip=skip, limit=limit)
     return tenant_crud.get_multi(db, skip=skip, limit=limit)

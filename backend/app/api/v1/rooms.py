@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -14,7 +16,10 @@ def list_rooms(
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     active_only: bool = Query(False),
+    search: str | None = Query(None, min_length=1),
 ) -> list[RoomResponse]:
+    if search:
+        return room_crud.search_by_room_number(db, query=search, skip=skip, limit=limit)
     if active_only:
         return room_crud.get_active(db, skip=skip, limit=limit)
     return room_crud.get_multi(db, skip=skip, limit=limit)
@@ -62,6 +67,26 @@ def update_room(
                 detail="Room number already exists",
             )
     return room_crud.update(db, db_obj=room, obj_in=room_in)
+
+
+@router.patch("/{room_id}/vacate", response_model=RoomResponse)
+def vacate_room(
+    room_id: int,
+    db: Session = Depends(get_db_session),
+) -> RoomResponse:
+    room = room_crud.get(db, room_id)
+    if not room:
+        raise_not_found("Room", room_id)
+
+    from app.crud.occupancy import occupancy as occupancy_crud
+
+    active_occ = occupancy_crud.get_active_for_room(db, room_id)
+    if active_occ:
+        active_occ.move_out_date = date.today()
+        db.add(active_occ)
+        db.commit()
+        db.refresh(active_occ)
+    return room
 
 
 @router.delete("/{room_id}", response_model=RoomResponse)

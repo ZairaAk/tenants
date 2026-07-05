@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
@@ -23,6 +25,17 @@ def list_monthly_rents(
     if room_id and year and month:
         return monthly_rent_crud.get_for_room_month(db, room_id, year, month)
     return monthly_rent_crud.get_multi(db, skip=skip, limit=limit)
+
+
+@router.post("/generate", response_model=list[MonthlyRentResponse], status_code=status.HTTP_201_CREATED)
+def generate_monthly_rents(
+    db: Session = Depends(get_db_session),
+    year: int | None = Query(None, ge=2000, le=2100),
+    month: int | None = Query(None, ge=1, le=12),
+) -> list[MonthlyRentResponse]:
+    target_year = year or date.today().year
+    target_month = month or date.today().month
+    return monthly_rent_crud.generate_for_month(db, year=target_year, month=target_month)
 
 
 @router.post("", response_model=MonthlyRentResponse, status_code=status.HTTP_201_CREATED)

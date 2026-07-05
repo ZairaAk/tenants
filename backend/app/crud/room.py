@@ -19,5 +19,17 @@ class CRUDRoom(CRUDBase[Room, RoomCreate, RoomUpdate]):
             .all()
         )
 
+    def search_by_room_number(
+        self, db: Session, *, query: str, skip: int = 0, limit: int = 100
+    ) -> list[Room]:
+        return (
+            db.query(Room)
+            .filter(Room.room_number.ilike(f"%{query}%"))
+            .order_by(Room.room_number)
+            .offset(skip)
+            .limit(limit)
+            .all()
+        )
+
 
 room = CRUDRoom(Room)
